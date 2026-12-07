@@ -8,6 +8,15 @@ Live page: https://geeklabsolutions.github.io/motherland-omni-email-signature/
 - `signature.html`: Kalyn Fagan's signature (festive logo, no banners) as a standalone HTML file.
 - `images/`: the logos and social icons the signature loads.
 
+## On phones
+
+The signature is built to fit phone screens without media queries (signature editors strip them):
+
+- The logo and the details are two `align="left"` tables. On a computer they sit side by side, exactly as in Kalyn's original. On a phone the details drop under the logo.
+- The contact line breaks before a bullet, never inside a number, and the address, leave notice, image banner, divider and disclaimer shrink to fit (`width:100%; max-width:600px`, with `width="600"` kept for Outlook).
+- The disclaimer wraps at 600 px, the same width as the divider line above it.
+- On the page, the preview has a **Computer / Phone** switch. On a phone the page opens in Phone view, with the form above the preview.
+
 ## Images
 
 The signature loads its images from this repository through GitHub Pages, at `https://geeklabsolutions.github.io/motherland-omni-email-signature/images/`:

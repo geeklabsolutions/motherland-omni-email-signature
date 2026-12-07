@@ -35,12 +35,21 @@ h1{font:300 clamp(36px,2.2rem + 2.2vw,58px)/1.02 Inter,Arial,sans-serif;letter-s
 .tool{background:var(--surface)}
 .grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 .compose{background:#fff;color:#1f2937;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -40px #000}
-.bar{display:flex;justify-content:space-between;gap:12px;padding:11px 18px;background:#f4f5f6;border-bottom:1px solid #e2e3e5;color:#4b5058;font:600 14px/1.4 Inter,Arial,sans-serif}
-.bar span:last-child{text-align:right}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 12px 9px 10px;background:#f4f5f6;border-bottom:1px solid #e2e3e5;color:#4b5058;font:600 14px/1.4 Inter,Arial,sans-serif}
+#barMode{text-align:right;margin-left:auto}
+.views{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#e4e6e9}
+.vbtn{min-height:32px;padding:6px 13px;border:0;border-radius:999px;background:transparent;color:#4b5058;font:600 13px/1 Inter,Arial,sans-serif;cursor:pointer}
+.vbtn:hover{color:#0d0e12}
+.vbtn[aria-pressed=true]{background:#0d0e12;color:#fff}
+.vbtn:focus-visible{outline:2px solid #186fd5;outline-offset:2px}
 .mail{padding:26px clamp(10px,2.4vw,26px) 30px;overflow-x:auto}
 [hidden]{display:none!important}
 .sig,.sig *{box-sizing:content-box}
 .sig img{max-width:none}
+#sig{width:720px}
+.compose.phone .mail{background:#eceef1}
+.compose.phone #sig{box-sizing:border-box;width:375px;max-width:100%;margin:0 auto;padding:18px 12px 22px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #dcdfe3}
+@media(max-width:600px){.compose.phone .mail{background:none}.compose.phone #sig{width:auto;padding:0;border-radius:0;box-shadow:none}}
 .actions{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:18px;align-items:center}
 .btn{min-height:48px;padding:12px 22px;border:0;border-radius:999px;background:transparent;color:var(--hi);box-shadow:inset 0 0 0 1px #ffffff6b;font:600 15px/1.2 Inter,Arial,sans-serif;cursor:pointer;transition:background-color .2s,box-shadow .2s}
 .btn:hover{background:#ffffff0f;box-shadow:inset 0 0 0 1px #ffffffe6}
@@ -67,6 +76,8 @@ p.hint{margin:8px 0 0;line-height:1.5}
 .hint.warn{color:var(--warn)}
 input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date]{width:100%;min-height:50px;padding:12px 14px;font:16px/1.3 Inter,Arial,sans-serif;color:var(--hi);background:var(--surface);border:1px solid var(--line2);border-radius:7px;transition:border-color .2s,box-shadow .2s}
 input[type=date]{color-scheme:dark}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+@supports (-webkit-touch-callout:none){input[type=date]{-webkit-appearance:none;appearance:none;display:block}}
 input::placeholder{color:#6e737b}
 input:hover{border-color:#ffffff4d}
 input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px #f0b84338}
@@ -115,7 +126,7 @@ textarea{width:100%;min-height:260px;margin-top:10px;font:13px/1.45 ui-monospace
 footer{color:var(--mute);font-size:15px;border-top:1px solid var(--line)}
 footer p{margin:0}
 @media(min-width:900px){.grid{grid-template-columns:minmax(320px,380px) minmax(0,1fr);align-items:start}.form{grid-column:1;grid-row:1}.view{grid-column:2;grid-row:1;position:sticky;top:20px}.pane{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media(max-width:600px){.top .wrap{align-items:flex-start}.btn{flex:1 1 auto}.two{grid-template-columns:1fr}.two .field{margin-bottom:16px}.two .field:last-child{margin-bottom:0}}
+@media(max-width:600px){.top .wrap{flex-direction:column;align-items:flex-start;gap:16px}.mark{width:52px}.btn{flex:1 1 auto}.two{grid-template-columns:1fr}.two .field{margin-bottom:16px}.two .field:last-child{margin-bottom:0}}
 @media(prefers-reduced-motion:no-preference){.compose{transition:box-shadow .3s}.compose.flash{box-shadow:0 0 0 4px #f0b84380,0 30px 70px -40px #000}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -134,19 +145,6 @@ footer p{margin:0}
 <main>
 <section class="band tool" aria-label="Signature builder">
   <div class="wrap grid">
-    <div class="view">
-      <div class="compose" id="compose">
-        <div class="bar"><span>New message</span><span id="barMode">Preview</span></div>
-        <div class="mail"><div id="sig" class="sig"></div></div>
-      </div>
-      <div class="actions">
-        <button class="btn primary" type="button" id="copySig">Copy signature</button>
-        <button class="btn" type="button" id="copyText">Copy text version</button>
-        <button class="jump" type="button" id="toBanners">Add a leave notice or banner</button>
-        <a class="jump" href="#code-h">HTML code</a>
-        <p class="status" id="status" role="status" aria-live="polite"></p>
-      </div>
-    </div>
     <form class="form" id="form" autocomplete="on">
       <div class="pills" role="tablist" aria-label="Signature settings">
         <button class="ftab" type="button" role="tab" id="ft-details" aria-controls="fp-details" data-p="fp-details">Your details</button>
@@ -195,6 +193,19 @@ footer p{margin:0}
         </div>
       </div>
     </form>
+    <div class="view">
+      <div class="compose" id="compose">
+        <div class="bar"><span class="views" role="group" aria-label="Preview size"><button type="button" class="vbtn" id="vDesk" aria-pressed="true">Computer</button><button type="button" class="vbtn" id="vPhone" aria-pressed="false">Phone</button></span><span id="barMode">Preview</span></div>
+        <div class="mail"><div id="sig" class="sig"></div></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" id="copySig">Copy signature</button>
+        <button class="btn" type="button" id="copyText">Copy text version</button>
+        <button class="jump" type="button" id="toBanners">Add a leave notice or banner</button>
+        <a class="jump" href="#code-h">HTML code</a>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -290,13 +301,18 @@ footer p{margin:0}
         <h3 style="margin-top:24px">Banners</h3>
         <ul class="list">
           <li><strong>Leave notice:</strong> a navy banner with your heading, your dates, who to contact while you’re away and a closing line. Leave any of them empty to drop that line.</li>
-          <li><strong>Image banner:</strong> any picture that’s already online, shown up to 600&nbsp;px wide under your details. Use a PNG, JPG or GIF, ideally 1200&nbsp;px wide so it’s sharp on good screens, and add a link if it should open a page.</li>
+          <li><strong>Image banner:</strong> any picture that’s already online, shown up to 600&nbsp;px wide under your details and scaled down to fit on phones. Use a PNG, JPG or GIF, ideally 1200&nbsp;px wide so it’s sharp on good screens, and add a link if it should open a page.</li>
           <li>You can use both. The leave notice sits above the image banner.</li>
         </ul>
         <h3 style="margin-top:24px">The two logos</h3>
         <ul class="list">
           <li><strong>Festive:</strong> the OMNi logo turns into a bauble with sparkles, on a loop.</li>
           <li><strong>Regular:</strong> the plain OMNi logo.</li>
+        </ul>
+        <h3 style="margin-top:24px">On phones</h3>
+        <ul class="list">
+          <li>The signature fits phone screens: your details move under the logo, and the numbers, address, leave notice and banner wrap or shrink to fit. On a computer it stays side by side.</li>
+          <li>Switch the preview between <strong>Computer</strong> and <strong>Phone</strong> to see both.</li>
         </ul>
       </div>
       <div>
@@ -381,7 +397,7 @@ function LEAVE(v) {
   <!-- LEAVE NOTICE START -->
   <tr>
     <td style="padding:24px 0 0 16px;">
-      <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="600" style="width:600px;border-collapse:collapse;">
+      <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="600" style="width:100%;max-width:600px;border-collapse:collapse;">
         <tr>
           <td bgcolor="#081725" style="padding:20px 24px 21px;background-color:#081725;border-radius:12px;font-family:${F};">
             ${rows.join('\n            ')}
@@ -393,7 +409,7 @@ function LEAVE(v) {
   <!-- LEAVE NOTICE END -->`;
 }
 function BANNER(v, after) {
-  const img = `<img src="${esc(v.bsrc)}" width="${v.bw}" height="${v.bh}" alt="${esc(v.balt || 'Motherland OMNi')}" style="display:block;width:${v.bw}px;height:${v.bh}px;border:0;font-family:${F};font-size:14px;line-height:20px;font-weight:bold;color:#081725;">`;
+  const img = `<img src="${esc(v.bsrc)}" width="${v.bw}" height="${v.bh}" alt="${esc(v.balt || 'Motherland OMNi')}" style="display:block;width:100%;max-width:${v.bw}px;height:auto;border:0;font-family:${F};font-size:14px;line-height:20px;font-weight:bold;color:#081725;">`;
   return `
   <!-- BANNER START -->
   <tr>
@@ -408,7 +424,8 @@ const SIG = (v, img) => {
   if (v.phone) items.push(`<!-- PHONE --><span style="color:#081725;font-weight:bold;">T</span>&nbsp;<a href="tel:${esc(tel(v.phone))}" style="color:#186FD5;text-decoration:underline;">${nb(v.phone)}</a>`);
   if (v.mobile) items.push(`<!-- MOBILE --><span style="color:#081725;font-weight:bold;">M</span>&nbsp;<a href="tel:${esc(tel(v.mobile))}" style="color:#186FD5;text-decoration:underline;">${nb(v.mobile)}</a>`);
   items.push(`<a href="${SITE}" style="color:#186FD5;text-decoration:underline;">www.motherlandomni.co.za</a>`);
-  const contact = items.join(' &nbsp;<span style="color:#F0B843;">&bull;</span>&nbsp; ');
+  // Each item stays whole; on narrow screens the line breaks before a bullet, never inside a number.
+  const contact = items.map((it, i) => i ? `&nbsp; <span style="white-space:nowrap;"><span style="color:#F0B843;">&bull;</span>&nbsp; ${it}</span>` : `<span style="white-space:nowrap;">${it}</span>`).join('');
   const socials = SOCIAL.map(([k, alt, href, pad]) => `
                       <td style="padding:${pad ? `0 ${pad}px 0 0` : '0'};"><a href="${href}" target="_blank" style="text-decoration:none;"><img src="${img(k)}" width="19" height="19" alt="${alt}" style="display:block;width:19px;height:19px;border:0;"></a></td>`).join('');
   const leave = v.leaveOn ? LEAVE(v) : '';
@@ -420,19 +437,24 @@ const SIG = (v, img) => {
   </tr>` : ''}
   <tr>
     <td style="padding:0;">
-      <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+      <!-- The logo and the details are two left-aligned tables: side by side on a computer, the details drop under the logo on a phone. -->
+      <table role="presentation" align="left" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">
         <tr>
-          <td valign="top" style="width:156px;padding:14px 32px 0 16px;vertical-align:top;">
+          <td valign="top" style="width:156px;padding:14px 16px 5px 16px;vertical-align:top;">
             <a href="${SITE}" style="text-decoration:none;"><img src="${img(v.festive ? 'festive' : 'regular')}" width="156" height="156" alt="Motherland OMNi" style="display:block;width:156px;min-width:156px;height:156px;border:0;border-radius:50%;font-family:${F};font-size:16px;font-weight:bold;color:#081725;"></a>
           </td>
-          <td valign="top" style="padding:6px 0 0 0;vertical-align:top;">
+        </tr>
+      </table>
+      <table role="presentation" align="left" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+        <tr>
+          <td valign="top" style="padding:6px 0 0 16px;vertical-align:top;">
             <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
               <!-- NAME -->
               <tr><td style="${css('0', 22, 28, 'font-weight:bold;color:#081725;')}">${esc(v.name)}</td></tr>${v.title ? `
               <!-- TITLE -->
               <tr><td style="${css('2px 0 0 0', 16, 24, 'color:#6B7280;')}">${esc(v.title)}</td></tr>` : ''}
-              <tr><td style="${css('14px 0 0 0', 15, 22, 'color:#6B7280;white-space:nowrap;')}">${contact}</td></tr>
-              <tr><td style="${css('8px 0 0 0', 13, 19, 'color:#6B7280;')}">Hampton Office Park, Eastbury Building, 1st Floor<br><a href="${MAP}" style="color:#6B7280;text-decoration:underline;">20 Georgian Cres E, Bryanston East</a>, Johannesburg, 2191</td></tr>
+              <tr><td style="${css('14px 0 0 0', 15, 22, 'color:#6B7280;')}">${contact}</td></tr>
+              <tr><td style="${css('8px 0 0 0', 13, 19, 'color:#6B7280;')}">Hampton Office Park, Eastbury Building, 1st Floor<br><a href="${MAP}" style="color:#6B7280;text-decoration:underline;">20 Georgian Cres E, Bryanston East</a>, Johannesburg,&nbsp;2191</td></tr>
               <tr>
                 <td style="padding:14px 0 0 0;">
                   <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
@@ -449,13 +471,17 @@ const SIG = (v, img) => {
   </tr>${leave}${ban}
   <tr>
     <td style="padding:24px 0 0 16px;">
-      <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="600" style="width:600px;border-collapse:collapse;">
+      <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="600" style="width:100%;max-width:600px;border-collapse:collapse;">
         <tr><td height="1" bgcolor="#E5E7EB" style="height:1px;padding:0;font-size:1px;line-height:1px;mso-line-height-rule:exactly;background-color:#E5E7EB;">&nbsp;</td></tr>
       </table>
     </td>
   </tr>
   <tr>
-    <td style="${css('16px 0 0 16px', 12, 18, 'width:600px;font-style:italic;color:#6B7280;')}">This message is confidential and may be privileged. If you received it in error, please reply and delete it. You may not copy or disclose its contents. The integrity and security of this message cannot be guaranteed on the Internet.</td>
+    <td style="padding:16px 0 0 16px;">
+      <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="600" style="width:100%;max-width:600px;border-collapse:collapse;">
+        <tr><td style="${css('0', 12, 18, 'font-style:italic;color:#6B7280;')}">This message is confidential and may be privileged. If you received it in error, please reply and delete it. You may not copy or disclose its contents. The integrity and security of this message cannot be guaranteed on the Internet.</td></tr>
+      </table>
+    </td>
   </tr>
 </table>`;
 };
@@ -495,21 +521,29 @@ function plain(v) {
   }
   return L.join('\n');
 }
+// The preview lays the signature out at a computer width (720px) or a phone width (up to 360px),
+// then scales it down only if the window is narrower than that.
 let lastWidth = 0;
 function fit(force) {
-  const box = $('sig');
-  const w = box.parentElement.clientWidth;
+  const box = $('sig'), mail = box.parentElement;
+  const w = mail.clientWidth;
   if (!force && w === lastWidth) return;
   lastWidth = w;
-  const t = box.firstElementChild;
-  if (!t) return;
-  t.style.zoom = '1';
-  const cs = getComputedStyle(box.parentElement);
+  box.style.zoom = '1';
+  const cs = getComputedStyle(mail);
   const avail = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const need = t.offsetWidth;
-  t.style.zoom = need > avail && avail > 0 ? String(Math.max(0.45, avail / need)) : '1';
+  const need = box.offsetWidth;
+  box.style.zoom = need > avail && avail > 0 ? String(Math.max(0.3, avail / need)) : '1';
 }
 new ResizeObserver(() => fit(false)).observe($('sig').parentElement);
+function setView(phone) {
+  $('compose').classList.toggle('phone', phone);
+  $('vDesk').setAttribute('aria-pressed', String(!phone));
+  $('vPhone').setAttribute('aria-pressed', String(phone));
+  fit(true);
+}
+$('vDesk').addEventListener('click', () => setView(false));
+$('vPhone').addEventListener('click', () => setView(true));
 function bannerNote(v) {
   const el = $('bstate');
   let msg = 'The image must already be online. Open it in your browser and copy the address from the address bar. Best at 1200 × 300 px or similar, shown 600 px wide.', warn = false;
@@ -657,6 +691,7 @@ if (saved && saved.bu && saved.bu === (saved.bsrc || '').trim() && saved.bw > 0)
 showForm('fp-details');
 showApp('p-new');
 render();
+setView(matchMedia('(max-width: 600px)').matches);
 if ($('f-bsrc').value.trim()) probe();
 let pending, probing;
 $('form').addEventListener('input', e => {
